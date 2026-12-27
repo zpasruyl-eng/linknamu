@@ -24,12 +24,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "MONGODB_URI가 설정되지 않았습니다." }, { status: 503 });
   }
 
-  await clicks.updateOne(
+  const updated = await clicks.findOneAndUpdate(
     { linkId },
     { $inc: { count: 1 }, $set: { updatedAt: new Date() } },
-    { upsert: true },
+    { upsert: true, returnDocument: "after" },
   );
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ linkId, count: updated?.count ?? 0 });
 }
 
 /** 링크별 클릭 수 조회: GET /api/click */
